@@ -2,32 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import LearningPath from '@/components/LearningPath';
 import ProgressSummary from '@/components/ProgressSummary';
-import PostCard from '@/components/PostCard';
+import StoryChain from '@/components/StoryChain';
 import { FIRST_TACTIC_ID } from '@/lib/tactics';
-import { getAllPosts } from '@/lib/blog';
+import { formatPostDate, getAllPosts } from '@/lib/blog';
 import { AUTHOR, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
-
-const steps = [
-  {
-    icon: '📚',
-    title: 'Learn a technique',
-    text: 'Each one takes a minute to read, with examples and tips from memory athletes.',
-  },
-  {
-    icon: '🎮',
-    title: 'Practice with a game',
-    text: 'Short timed rounds put the technique to work. Start easy, then turn up the difficulty.',
-  },
-  {
-    icon: '📈',
-    title: 'Beat your best',
-    text: 'Your scores are saved on this device. Come back daily to build a streak.',
-  },
-];
 
 const faqs = [
   {
@@ -89,75 +71,102 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       {/* Hero */}
-      <section className="py-14 sm:py-20 text-center">
-        <p className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm font-semibold text-blue-700 ring-1 ring-inset ring-blue-200 mb-6">
-          Memory Champions · 8 techniques, free practice games
-        </p>
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 mb-5">
-          Train your memory
-          <span className="block text-blue-600">like a champion</span>
-        </h1>
-        <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-9">
-          Learn the techniques professional memory athletes use, then practice them
-          with quick games that track your progress.
-        </p>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
-          <Link
-            href={`/tactics/${FIRST_TACTIC_ID}`}
-            className="inline-flex items-center justify-center min-h-[52px] px-7 rounded-xl bg-blue-600 text-white font-semibold text-lg shadow-sm hover:bg-blue-700 transition-colors"
-          >
-            New here? Start with the Linking Method
-          </Link>
-          <Link
-            href="/daily"
-            className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-xl bg-white text-slate-900 font-semibold text-lg border border-slate-300 hover:border-slate-400 hover:bg-slate-50 transition-colors"
-          >
-            <span aria-hidden="true">📅</span>
-            Today&apos;s challenge
-          </Link>
+      <section className="grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-16 items-center pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <div>
+          <p className="text-sm font-semibold text-slate-500 mb-4">Free memory training · 8 techniques</p>
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.05] mb-6">
+            Train your memory like a champion.
+          </h1>
+          <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-xl mb-8">
+            Top memory athletes can memorize a shuffled deck of cards in under 20 seconds. They weren&apos;t born
+            with it: they use a few techniques anyone can learn. Read one in two minutes, then practice it with a
+            short game.
+          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <Link
+              href={`/tactics/${FIRST_TACTIC_ID}`}
+              className="inline-flex items-center justify-center min-h-[52px] px-6 whitespace-nowrap rounded-xl bg-blue-600 text-white font-semibold text-lg hover:bg-blue-700 transition-colors"
+            >
+              Start with the Linking Method
+            </Link>
+            <Link
+              href="/daily"
+              className="inline-flex items-center justify-center sm:justify-start min-h-[44px] whitespace-nowrap font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-700"
+            >
+              or take today&apos;s 2-minute challenge
+            </Link>
+          </div>
         </div>
+        <StoryChain />
       </section>
 
       <ProgressSummary />
 
-      <LearningPath />
-
-      {/* How it works */}
-      <section aria-labelledby="how-it-works" className="mt-20">
-        <h2 id="how-it-works" className="text-2xl font-bold text-slate-900 text-center mb-8">
-          How it works
-        </h2>
-        <div className="grid gap-5 md:grid-cols-3">
-          {steps.map((step) => (
-            <div key={step.title} className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-2xl mb-4" aria-hidden="true">
-                {step.icon}
-              </div>
-              <h3 className="font-bold text-slate-900 mb-1.5">{step.title}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{step.text}</p>
-            </div>
-          ))}
+      {/* The research behind it */}
+      <section aria-label="Does it work?" className="border-y border-slate-200 py-8 sm:py-10 mb-16 sm:mb-20">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-10">
+          <p className="text-6xl sm:text-7xl font-extrabold tracking-tight text-blue-600 tabular-nums shrink-0">2×</p>
+          <p className="text-lg text-slate-700 leading-relaxed max-w-3xl">
+            In a 2017 study published in <em>Neuron</em>, people with no training practised the memory palace for
+            about 30 minutes a day. After six weeks, they remembered more than twice as many words.{' '}
+            <Link
+              href="/blog/why-memory-champions-think-in-pictures"
+              className="font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+            >
+              What the research says
+            </Link>
+          </p>
         </div>
+      </section>
+
+      {/* Techniques */}
+      <section aria-labelledby="techniques">
+        <div className="mb-8 max-w-2xl">
+          <h2 id="techniques" className="text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
+            The techniques
+          </h2>
+          <p className="text-slate-600">
+            In the order we&apos;d learn them. Each has a short guide with examples and a practice game.{' '}
+            <Link href="/games" className="font-semibold text-blue-700 hover:underline underline-offset-4">
+              Jump straight to the games
+            </Link>
+          </p>
+        </div>
+        <LearningPath />
       </section>
 
       {latestPosts.length > 0 && (
         <section aria-labelledby="from-the-blog" className="mt-20">
-          <div className="flex items-baseline justify-between mb-6">
-            <h2 id="from-the-blog" className="text-2xl font-bold text-slate-900">From the blog</h2>
-            <Link href="/blog" className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-              All articles →
+          <div className="flex items-baseline justify-between gap-4 mb-2">
+            <h2 id="from-the-blog" className="text-3xl font-extrabold tracking-tight text-slate-900">
+              Guides
+            </h2>
+            <Link href="/blog" className="text-sm font-semibold text-blue-700 hover:underline underline-offset-4 whitespace-nowrap">
+              All articles
             </Link>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
+          <ul>
             {latestPosts.map((post) => (
-              <PostCard key={post.slug} post={post} />
+              <li key={post.slug} className="border-b border-slate-200">
+                <Link href={`/blog/${post.slug}`} className="group block py-5">
+                  <span className="block text-lg font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
+                    {post.title}
+                  </span>
+                  <span className="block text-slate-600 mt-1 max-w-3xl">{post.description}</span>
+                  <span className="block text-sm text-slate-400 mt-2">
+                    <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
-      <section aria-labelledby="about" className="mt-20 max-w-3xl">
-        <h2 id="about" className="text-2xl font-bold text-slate-900 mb-6">About Memory Champions</h2>
+      <section aria-labelledby="about" className="mt-20 grid md:grid-cols-[1fr_2fr] gap-6 md:gap-16">
+        <h2 id="about" className="text-3xl font-extrabold tracking-tight text-slate-900">
+          About Memory Champions
+        </h2>
         <dl className="space-y-6">
           {faqs.map((faq) => (
             <div key={faq.question}>

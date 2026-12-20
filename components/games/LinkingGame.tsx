@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { DifficultyLevel, GamePhase } from '@/types';
-import { getRandomWords, checkAnswer } from '@/lib/gameLogic';
+import { checkAnswer } from '@/lib/gameLogic';
+import { pickWords } from '@/lib/words';
 import { calculateScore, saveHighScore, saveGameSession } from '@/lib/storage';
 
 interface LinkingGameProps {
@@ -43,7 +44,7 @@ export default function LinkingGame({ difficulty, onComplete }: LinkingGameProps
   }, [phase, timeLeft, currentWordIndex, words.length, memorizeTime]);
 
   const startGame = () => {
-    const randomWords = getRandomWords(itemCount);
+    const randomWords = pickWords(itemCount);
     setWords(randomWords);
     setPhase('memorize');
     setCurrentWordIndex(0);

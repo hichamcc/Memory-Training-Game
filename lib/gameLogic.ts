@@ -23,7 +23,8 @@ export const GAME_CONFIGS: Record<string, Record<string, GameConfig>> = {
   }
 };
 
-// Word lists for different games
+// The daily challenge draws from these lists, seeded by date, so changing
+// them would change past and current daily words. Games use lib/words.ts.
 export const WORD_LISTS = {
   common: [
     'apple', 'banana', 'car', 'dog', 'elephant', 'flower', 'guitar', 'house',
@@ -38,19 +39,6 @@ export const WORD_LISTS = {
     'watch', 'glasses', 'hat', 'shoe', 'sock', 'shirt', 'pants', 'bag'
   ]
 };
-
-export function getRandomWords(count: number, category: keyof typeof WORD_LISTS = 'common'): string[] {
-  const words = [...WORD_LISTS[category]];
-  const selected: string[] = [];
-
-  for (let i = 0; i < count && words.length > 0; i++) {
-    const randomIndex = Math.floor(Math.random() * words.length);
-    selected.push(words[randomIndex]);
-    words.splice(randomIndex, 1);
-  }
-
-  return selected;
-}
 
 export function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array];

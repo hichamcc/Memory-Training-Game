@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { DifficultyLevel, GamePhase } from '@/types';
-import { getRandomWords, checkAnswer } from '@/lib/gameLogic';
+import { checkAnswer } from '@/lib/gameLogic';
+import { pickWords } from '@/lib/words';
 import { calculateScore, saveHighScore, saveGameSession } from '@/lib/storage';
 
 interface MemoryPalaceGameProps {
@@ -60,7 +61,7 @@ export default function MemoryPalaceGame({ difficulty, onComplete }: MemoryPalac
   }, [phase, timeLeft, currentLocationIndex, words.length, memorizeTime]);
 
   const startGame = () => {
-    const randomWords = getRandomWords(itemCount);
+    const randomWords = pickWords(itemCount, PALACE_LOCATIONS.map((l) => l.name));
     setWords(randomWords);
     setPhase('memorize');
     setCurrentLocationIndex(0);

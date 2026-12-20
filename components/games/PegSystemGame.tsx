@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { DifficultyLevel, GamePhase } from '@/types';
-import { getRandomWords, checkAnswer } from '@/lib/gameLogic';
+import { checkAnswer } from '@/lib/gameLogic';
+import { pickWords } from '@/lib/words';
 import { calculateScore, saveHighScore, saveGameSession } from '@/lib/storage';
 
 interface PegSystemGameProps {
@@ -67,7 +68,7 @@ export default function PegSystemGame({ difficulty, onComplete }: PegSystemGameP
   };
 
   const startMemorizing = () => {
-    const randomWords = getRandomWords(itemCount);
+    const randomWords = pickWords(itemCount, PEG_RHYMES.map((p) => p.rhyme));
     setWords(randomWords);
     setShowingPegs(false);
     setCurrentPegIndex(0);
