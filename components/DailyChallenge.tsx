@@ -13,6 +13,7 @@ import {
   getDailyWords,
   getShareText,
 } from '@/lib/daily';
+import { resultMessage, toShareParams } from '@/lib/shareCard';
 import { FIRST_TACTIC_ID } from '@/lib/tactics';
 
 type Phase = 'intro' | 'memorize' | 'recall' | 'results';
@@ -248,25 +249,56 @@ interface ResultCardProps {
 }
 
 function ResultCard({ dateKey, result, streak, heading, words, answers }: ResultCardProps) {
-  const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [imageState, setImageState] = useState<'idle' | 'working' | 'saved' | 'failed'>('idle');
+  const [textState, setTextState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const correct = result.marks.filter(Boolean).length;
   const total = result.marks.length;
-  const message =
-    correct === total ? 'Perfect recall!' : correct >= total * 0.75 ? 'Great memory!' : correct >= total / 2 ? 'Solid effort!' : 'Tomorrow is a new chance!';
+  const message = resultMessage(correct, total);
+  const params = toShareParams({ dateKey, marks: result.marks, streak });
 
-  const share = async () => {
-    const text = getShareText(dateKey, result.marks, `${window.location.origin}/daily`);
+  // The link in the share text opens a page whose preview is the result card
+  const shareText = () => getShareText(dateKey, result.marks, `${window.location.origin}/daily/result?${params}`);
+
+  const shareImage = async () => {
+    setImageState('working');
     try {
-      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ text });
+      const response = await fetch(`/daily/card?${params}`);
+      if (!response.ok) throw new Error(`Card request failed: ${response.status}`);
+      const file = new File([await response.blob()], `memory-champions-daily-${getDailyNumber(dateKey)}.png`, {
+        type: 'image/png',
+      });
+
+      // Phones: the share sheet, straight to Instagram stories, WhatsApp...
+      if (navigator.canShare?.({ files: [file] }) && window.matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ files: [file], text: shareText() });
+        setImageState('idle');
         return;
       }
-      await navigator.clipboard.writeText(text);
-      setShareState('copied');
+
+      // Computers: download the image
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setImageState('saved');
     } catch (err) {
       // Closing the native share sheet rejects with AbortError; that isn't a failure
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      setShareState('failed');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setImageState('idle');
+        return;
+      }
+      setImageState('failed');
+    }
+  };
+
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText());
+      setTextState('copied');
+    } catch {
+      setTextState('failed');
     }
   };
 
@@ -325,22 +357,39 @@ function ResultCard({ dateKey, result, streak, heading, words, answers }: Result
 
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <button
-          onClick={share}
-          className="inline-flex items-center justify-center min-h-[52px] px-8 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors"
+          onClick={shareImage}
+          disabled={imageState === 'working'}
+          className="inline-flex items-center justify-center gap-2 min-h-[52px] px-8 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-70 transition-colors"
         >
-          {shareState === 'copied' ? '✓ Copied to clipboard' : 'Share result'}
+          {imageState === 'idle' && (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+          )}
+          {imageState === 'working' ? 'Making your card…' : imageState === 'saved' ? '✓ Image downloaded' : 'Share image'}
         </button>
-        <Link
-          href="/"
+        <button
+          onClick={copyText}
           className="inline-flex items-center justify-center min-h-[52px] px-8 rounded-xl bg-white border border-slate-300 font-semibold text-slate-900 hover:bg-slate-50 transition-colors"
         >
-          Practice a technique
-        </Link>
+          {textState === 'copied' ? '✓ Copied' : 'Copy text'}
+        </button>
       </div>
-      {shareState === 'failed' && (
-        <p role="alert" className="mt-3 text-sm text-red-600">Couldn&apos;t share. Try taking a screenshot instead.</p>
-      )}
-      <p className="mt-6 text-sm text-slate-500">A new challenge unlocks at midnight.</p>
+      <div aria-live="polite">
+        {(imageState === 'failed' || textState === 'failed') && (
+          <p className="mt-3 text-sm text-red-600">
+            {imageState === 'failed'
+              ? "Couldn't make the image. Check your connection, or take a screenshot instead."
+              : "Couldn't copy. Try taking a screenshot instead."}
+          </p>
+        )}
+      </div>
+      <Link href="/" className="mt-6 inline-block text-sm font-semibold text-blue-600 hover:underline">
+        Practice a technique to do better tomorrow →
+      </Link>
+      <p className="mt-4 text-sm text-slate-500">A new challenge unlocks at midnight.</p>
     </div>
   );
 }
