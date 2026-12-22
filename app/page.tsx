@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LearningPath from '@/components/LearningPath';
 import ProgressSummary from '@/components/ProgressSummary';
 import StoryChain from '@/components/StoryChain';
+import EmailSignup from '@/components/EmailSignup';
 import { FIRST_TACTIC_ID } from '@/lib/tactics';
 import { formatPostDate, getAllPosts } from '@/lib/blog';
 import { AUTHOR, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
@@ -160,6 +161,9 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <div className="mt-8 max-w-2xl">
+            <EmailSignup source="home" heading="h3" />
+          </div>
         </section>
       )}
 

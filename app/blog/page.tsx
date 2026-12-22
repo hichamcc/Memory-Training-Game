@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getAllPosts } from '@/lib/blog';
 import PostCard from '@/components/PostCard';
+import EmailSignup from '@/components/EmailSignup';
 
 export const metadata: Metadata = {
   title: 'Memory Training Blog',
@@ -29,6 +30,10 @@ export default function BlogPage() {
           ))}
         </div>
       )}
+
+      <div className="mt-14 max-w-2xl">
+        <EmailSignup source="blog-list" title="New guides in your inbox" />
+      </div>
     </div>
   );
 }

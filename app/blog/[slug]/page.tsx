@@ -5,6 +5,7 @@ import { Post, formatPostDate, getAllPosts, getPostBySlug } from '@/lib/blog';
 import { AUTHOR, SHARE_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 import { getTacticById } from '@/lib/tactics';
 import PostCard from '@/components/PostCard';
+import EmailSignup from '@/components/EmailSignup';
 
 export const dynamicParams = false;
 
@@ -151,6 +152,10 @@ export default async function BlogPostPage({
           </Link>
         </aside>
       )}
+
+      <div className="mt-12">
+        <EmailSignup source="blog-post" />
+      </div>
 
       {morePosts.length > 0 && (
         <section aria-labelledby="more-articles" className="mt-14">

@@ -15,6 +15,7 @@ import {
 } from '@/lib/daily';
 import { resultMessage, toShareParams } from '@/lib/shareCard';
 import { FIRST_TACTIC_ID } from '@/lib/tactics';
+import EmailSignup from '@/components/EmailSignup';
 
 type Phase = 'intro' | 'memorize' | 'recall' | 'results';
 
@@ -390,6 +391,14 @@ function ResultCard({ dateKey, result, streak, heading, words, answers }: Result
         Practice a technique to do better tomorrow →
       </Link>
       <p className="mt-4 text-sm text-slate-500">A new challenge unlocks at midnight.</p>
+      <div className="mt-8 border-t border-slate-200 pt-8">
+        <EmailSignup
+          source="daily-result"
+          variant="plain"
+          title="Want to remember more tomorrow?"
+          text="One short email a week: a memory tip, a new guide, and the techniques champions use. Free. Unsubscribe any time."
+        />
+      </div>
     </div>
   );
 }
