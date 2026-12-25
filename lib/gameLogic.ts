@@ -2,7 +2,7 @@ import { GameConfig } from '@/types';
 
 export const GAME_CONFIGS: Record<string, Record<string, GameConfig>> = {
   'linking-method': {
-    Beginner: { itemCount: 5, memorizeTime: 5, recallTimeLimit: 0 },
+    Beginner: { itemCount: 5, memorizeTime: 8, recallTimeLimit: 0 },
     Intermediate: { itemCount: 8, memorizeTime: 3, recallTimeLimit: 120 },
     Advanced: { itemCount: 12, memorizeTime: 2, recallTimeLimit: 90 }
   },
